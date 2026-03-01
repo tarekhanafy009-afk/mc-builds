@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minecraft Build Rankings</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dirt: #8B6914;
+    --grass: #5D9E2F;
+    --stone: #8A8A8A;
+    --diamond: #00FFFF;
+    --gold: #FFD700;
+    --iron: #D0D0D0;
+    --netherite: #3D3D3D;
+    --obsidian: #1A0A2E;
+    --emerald: #00C853;
+    --redstone: #FF2020;
+    --bg: #0D0D1A;
+    --pixel: 4px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: #fff;
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(0,255,255,0.03) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(93,158,47,0.05) 0%, transparent 50%);
+  }
+
+  /* Pixel grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+  }
+
+  header h1 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(14px, 3vw, 26px);
+    color: var(--gold);
+    text-shadow: 4px 4px 0 #8B6914, 0 0 30px rgba(255,215,0,0.4);
+    line-height: 1.6;
+    letter-spacing: 2px;
+  }
+
+  header h1 span {
+    color: var(--diamond);
+    text-shadow: 4px 4px 0 #008888, 0 0 30px rgba(0,255,255,0.4);
+  }
+
+  .subtitle {
+    font-size: 26px;
+    color: var(--stone);
+    margin-top: 12px;
+    letter-spacing: 3px;
+  }
+
+  .total-users {
+    display: inline-block;
+    margin-top: 16px;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border: 3px solid var(--gold);
+    padding: 10px 24px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    image-rendering: pixelated;
+  }
+
+  /* CATEGORIES */
+  .categories {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 30px 0;
+  }
+
+  .cat-btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    padding: 12px 16px;
+    border: 3px solid;
+    cursor: pointer;
+    background: transparent;
+    color: inherit;
+    transition: all 0.1s;
+    position: relative;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .cat-btn::after {
+    content: '';
+    position: absolute;
+    bottom: -6px; right: -6px;
+    width: 100%; height: 100%;
+    z-index: -1;
+  }
+
+  .cat-btn:hover, .cat-btn.active {
+    transform: translate(-2px, -2px);
+  }
+
+  .cat-btn[data-cat="house"]       { color: var(--grass);    border-color: var(--grass);    }
+  .cat-btn[data-cat="house"]::after    { background: var(--grass); opacity: 0.3; }
+  .cat-btn[data-cat="house"].active    { background: rgba(93,158,47,0.15); }
+
+  .cat-btn[data-cat="redstone"]    { color: var(--redstone);  border-color: var(--redstone); }
+  .cat-btn[data-cat="redstone"]::after { background: var(--redstone); opacity: 0.3; }
+  .cat-btn[data-cat="redstone"].active { background: rgba(255,32,32,0.15); }
+
+  .cat-btn[data-cat="commands"]    { color: var(--diamond);   border-color: var(--diamond);  }
+  .cat-btn[data-cat="commands"]::after { background: var(--diamond); opacity: 0.3; }
+  .cat-btn[data-cat="commands"].active { background: rgba(0,255,255,0.1); }
+
+  .cat-btn[data-cat="decorates"]   { color: #FF69B4;          border-color: #FF69B4;         }
+  .cat-btn[data-cat="decorates"]::after { background: #FF69B4; opacity: 0.3; }
+  .cat-btn[data-cat="decorates"].active { background: rgba(255,105,180,0.1); }
+
+  /* TIERS */
+  .tiers-section { margin-bottom: 40px; }
+
+  .tiers-section h2 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: var(--stone);
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+  }
+
+  .tier-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+  }
+
+  .tier-card {
+    border: 3px solid;
+    padding: 16px 12px;
+    text-align: center;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.1s;
+    background: rgba(0,0,0,0.4);
+  }
+
+  .tier-card:hover { transform: translateY(-4px); }
+
+  .tier-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .tier-card .tier-icon { font-size: 36px; margin-bottom: 8px; }
+
+  .tier-card .tier-name {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    margin-bottom: 6px;
+  }
+
+  .tier-card .tier-range {
+    font-size: 15px;
+    color: #aaa;
+  }
+
+  .tier-card .tier-users {
+    font-size: 18px;
+    margin-top: 4px;
+    font-weight: bold;
+  }
+
+  /* Tier colors */
+  .tier-wood    { border-color: #8B6914; color: #C8A855; }
+  .tier-wood .tier-card::before { background: #8B6914; }
+  .tier-wood .tier-users { color: #C8A855; }
+
+  .tier-stone   { border-color: #8A8A8A; color: #C0C0C0; }
+  .tier-stone .tier-users { color: #C0C0C0; }
+
+  .tier-iron    { border-color: #D0D0D0; color: #E8E8E8; }
+  .tier-iron .tier-users { color: #E8E8E8; }
+
+  .tier-gold    { border-color: var(--gold); color: var(--gold); }
+  .tier-gold .tier-users { color: var(--gold); }
+
+  .tier-diamond { border-color: var(--diamond); color: var(--diamond); box-shadow: 0 0 20px rgba(0,255,255,0.2); }
+  .tier-diamond .tier-users { color: var(--diamond); }
+
+  .tier-netherite { border-color: #9C84C6; color: #9C84C6; box-shadow: 0 0 20px rgba(156,132,198,0.3); }
+  .tier-netherite .tier-users { color: #9C84C6; }
+
+  /* TOP RANKINGS */
+  .rankings-section { margin-bottom: 40px; }
+
+  .rankings-section h2 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: var(--stone);
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+  }
+
+  .rank-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    margin-bottom: 6px;
+    border: 2px solid rgba(255,255,255,0.06);
+    background: rgba(0,0,0,0.3);
+    transition: all 0.15s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .rank-row::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+
+  .rank-row:hover { border-color: rgba(255,255,255,0.2); transform: translateX(4px); }
+
+  .rank-row.rank-1 { border-color: var(--gold); background: rgba(255,215,0,0.05); }
+  .rank-row.rank-1::before { background: var(--gold); }
+  .rank-row.rank-2 { border-color: var(--iron); background: rgba(208,208,208,0.04); }
+  .rank-row.rank-2::before { background: var(--iron); }
+  .rank-row.rank-3 { border-color: var(--dirt); background: rgba(139,105,20,0.05); }
+  .rank-row.rank-3::before { background: var(--dirt); }
+
+  .rank-num {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    width: 36px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .rank-1 .rank-num { color: var(--gold); }
+  .rank-2 .rank-num { color: var(--iron); }
+  .rank-3 .rank-num { color: var(--dirt); }
+
+  .rank-avatar {
+    width: 40px; height: 40px;
+    image-rendering: pixelated;
+    border: 2px solid rgba(255,255,255,0.1);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    background: rgba(0,0,0,0.4);
+  }
+
+  .rank-info { flex: 1; min-width: 0; }
+  .rank-name { font-family: 'Press Start 2P', monospace; font-size: 9px; color: #fff; margin-bottom: 4px; }
+  .rank-detail { font-size: 16px; color: #888; }
+
+  .rank-score {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .rank-tier-badge {
+    padding: 4px 8px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    border: 2px solid;
+    flex-shrink: 0;
+  }
+
+  /* PROGRESS */
+  .progress-section {
+    background: rgba(0,0,0,0.4);
+    border: 3px solid rgba(255,255,255,0.08);
+    padding: 24px;
+    margin-bottom: 40px;
+  }
+
+  .progress-section h2 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: var(--stone);
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+  }
+
+  .xp-bar-wrap { margin-bottom: 16px; }
+  .xp-label { font-size: 18px; color: #aaa; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .xp-bar {
+    height: 20px;
+    background: rgba(255,255,255,0.07);
+    border: 2px solid rgba(255,255,255,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--diamond), var(--grass));
+    position: relative;
+    transition: width 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .xp-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; right: 0;
+    width: 20px;
+    background: rgba(255,255,255,0.3);
+    animation: shimmer 1.5s infinite;
+  }
+  @keyframes shimmer { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .stat-box {
+    background: rgba(0,0,0,0.3);
+    border: 2px solid rgba(255,255,255,0.08);
+    padding: 12px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 13px;
+    color: var(--diamond);
+    margin-bottom: 4px;
+  }
+
+  .stat-label { font-size: 15px; color: #888; }
+
+  /* SEARCH & SUBMIT */
+  .action-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+
+  .pixel-input {
+    flex: 1;
+    min-width: 200px;
+    background: rgba(0,0,0,0.5);
+    border: 3px solid rgba(255,255,255,0.15);
+    color: #fff;
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .pixel-input:focus { border-color: var(--diamond); }
+  .pixel-input::placeholder { color: #555; }
+
+  .pixel-btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    padding: 12px 16px;
+    border: 3px solid var(--grass);
+    background: rgba(93,158,47,0.15);
+    color: var(--grass);
+    cursor: pointer;
+    transition: all 0.1s;
+    white-space: nowrap;
+  }
+
+  .pixel-btn:hover { background: rgba(93,158,47,0.3); transform: translateY(-2px); }
+  .pixel-btn.submit { border-color: var(--gold); background: rgba(255,215,0,0.1); color: var(--gold); }
+  .pixel-btn.submit:hover { background: rgba(255,215,0,0.2); }
+
+  /* NOTIFICATION */
+  .notif {
+    position: fixed;
+    top: 20px; right: 20px;
+    background: var(--obsidian);
+    border: 3px solid var(--gold);
+    padding: 14px 20px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: var(--gold);
+    z-index: 1000;
+    transform: translateX(200%);
+    transition: transform 0.3s;
+    max-width: 260px;
+    line-height: 1.6;
+  }
+
+  .notif.show { transform: translateX(0); }
+
+  /* Stars / particles */
+  .star {
+    position: fixed;
+    width: 3px; height: 3px;
+    background: rgba(0,255,255,0.4);
+    animation: twinkle 3s infinite;
+    pointer-events: none;
+  }
+  @keyframes twinkle { 0%,100%{opacity:0.1} 50%{opacity:1} }
+
+  .crown { display: inline; }
+
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    font-size: 15px;
+    color: #333;
+    border-top: 2px solid rgba(255,255,255,0.05);
+    margin-top: 20px;
+  }
+
+  @media(max-width:600px){
+    .tier-grid { grid-template-columns: repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="notif" id="notif"></div>
+
+<div class="container">
+  <header>
+    <h1>⛏ MINECRAFT BUILD <span>RANKINGS</span></h1>
+    <div class="subtitle">// COMPETE · RANK · REACH #1 //</div>
+    <div class="total-users">🌍 1,000,000,000 BUILDERS WORLDWIDE</div>
+  </header>
+
+  <!-- CATEGORIES -->
+  <div class="categories">
+    <button class="cat-btn active" data-cat="house">🏠 HOUSE</button>
+    <button class="cat-btn" data-cat="redstone">🔴 REDSTONE</button>
+    <button class="cat-btn" data-cat="commands">⌨ COMMANDS</button>
+    <button class="cat-btn" data-cat="decorates">🌸 DECORATES</button>
+  </div>
+
+  <!-- TIERS -->
+  <div class="tiers-section">
+    <h2>▶ RANK TIERS</h2>
+    <div class="tier-grid" id="tierGrid"></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-section">
+    <h2>▶ YOUR PROGRESS</h2>
+    <div class="xp-bar-wrap">
+      <div class="xp-label"><span id="currentTierLabel">Current Tier: IRON</span><span id="xpText">47,200 / 100,000 XP</span></div>
+      <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:47.2%"></div></div>
+    </div>
+    <div class="xp-label" style="font-size:15px;color:#666;margin-top:6px">52,800 XP to next tier</div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val" id="yourRank">#47,291,834</div><div class="stat-label">YOUR RANK</div></div>
+      <div class="stat-box"><div class="stat-val" id="yourScore">47,200</div><div class="stat-label">TOTAL XP</div></div>
+      <div class="stat-box"><div class="stat-val">312</div><div class="stat-label">BUILDS RATED</div></div>
+      <div class="stat-box"><div class="stat-val">4.7★</div><div class="stat-label">AVG RATING</div></div>
+    </div>
+  </div>
+
+  <!-- SUBMIT SCORE -->
+  <div class="action-row">
+    <input class="pixel-input" id="nameInput" placeholder="Enter your username..." maxlength="20">
+    <input class="pixel-input" id="scoreInput" placeholder="Build score (0-999999)..." type="number" max="999999" min="0" style="max-width:220px">
+    <button class="pixel-btn submit" onclick="submitScore()">+ SUBMIT BUILD</button>
+    <button class="pixel-btn" onclick="searchPlayer()">🔍 SEARCH</button>
+  </div>
+
+  <!-- TOP RANKINGS -->
+  <div class="rankings-section">
+    <h2>▶ TOP BUILDERS — <span id="catLabel" style="color:var(--grass)">HOUSE</span></h2>
+    <div id="rankList"></div>
+  </div>
+
+  <footer>
+    PRESS START 2P • BUILT FOR 1,000,000,000 BUILDERS • REACH #1 ⚔
+  </footer>
+</div>
+
+<script>
+const TIERS = [
+  { name:'WOOD',       icon:'🪵', min:0,      max:999,    users:'~450M', class:'tier-wood',      color:'#C8A855', badge:'#8B6914' },
+  { name:'STONE',      icon:'🪨', min:1000,   max:9999,   users:'~250M', class:'tier-stone',     color:'#C0C0C0', badge:'#8A8A8A' },
+  { name:'IRON',       icon:'⚔',  min:10000,  max:99999,  users:'~180M', class:'tier-iron',      color:'#E8E8E8', badge:'#A8A8A8' },
+  { name:'GOLD',       icon:'🏆', min:100000, max:499999, users:'~90M',  class:'tier-gold',      color:'#FFD700', badge:'#B8960C' },
+  { name:'DIAMOND',    icon:'💎', min:500000, max:899999, users:'~28M',  class:'tier-diamond',   color:'#00FFFF', badge:'#008888' },
+  { name:'NETHERITE',  icon:'👑', min:900000, max:999999, users:'~2M',   class:'tier-netherite', color:'#9C84C6', badge:'#5A3E8A' },
+];
+
+const CATEGORIES = {
+  house:     { emoji:'🏠', color:'var(--grass)',    name:'HOUSE BUILDERS' },
+  redstone:  { emoji:'🔴', color:'var(--redstone)', name:'REDSTONE EXPERTS' },
+  commands:  { emoji:'⌨',  color:'var(--diamond)',  name:'COMMAND MASTERS' },
+  decorates: { emoji:'🌸', color:'#FF69B4',         name:'DECORATORS' },
+};
+
+const NAMES = [
+  'SteveMaster','NotchFan99','DiamondDave','CreeperKing','RedstoneWiz',
+  'BuilderPro','PixelQueen','OverworldX','NetherLord','EnderEye',
+  'CobbleCraft','ZombieSlayer','SkyBlock_S','MobGrinder','AquaBreeze',
+];
+
+const BUILDS = {
+  house:    ['Mega Castle','Modern Mansion','Treehouse','Underground Bunker','Floating Isle'],
+  redstone: ['Auto Farm','Infinite Piston','Redstone CPU','TNT Cannon','Flying Machine'],
+  commands: ['Custom Mob','NPC Dialogue','Boss Fight','Datapack','Map System'],
+  decorates:['Flower Garden','Japanese Temple','Art Gallery','Pixel Portrait','Fountain'],
+};
+
+let currentCat = 'house';
+
+// Generate fake leaderboard
+function generateBoard(cat, count=15) {
+  const rows = [];
+  for (let i=0; i<count; i++) {
+    const score = Math.floor(999999 - (i * 999999/count) * (0.85 + Math.random()*0.15));
+    const name = NAMES[i % NAMES.length] + (i > NAMES.length-1 ? '_'+i : '');
+    const build = BUILDS[cat][Math.floor(Math.random()*BUILDS[cat].length)];
+    rows.push({ rank:i+1, name, score, build });
+  }
+  return rows;
+}
+
+function getTier(score) {
+  for (let i=TIERS.length-1;i>=0;i--) {
+    if (score >= TIERS[i].min) return TIERS[i];
+  }
+  return TIERS[0];
+}
+
+function formatNum(n) {
+  if (n >= 1e9) return (n/1e9).toFixed(2)+'B';
+  if (n >= 1e6) return (n/1e6).toFixed(2)+'M';
+  if (n >= 1e3) return (n/1e3).toFixed(1)+'K';
+  return n.toString();
+}
+
+function renderTiers() {
+  const grid = document.getElementById('tierGrid');
+  grid.innerHTML = TIERS.map(t => `
+    <div class="tier-card ${t.class}" onclick="showTierInfo('${t.name}')">
+      <div class="tier-icon">${t.icon}</div>
+      <div class="tier-name" style="color:${t.color}">${t.name}</div>
+      <div class="tier-range">${formatNum(t.min)} – ${formatNum(t.max)} XP</div>
+      <div class="tier-users" style="color:${t.color}">${t.users}</div>
+    </div>
+  `).join('');
+}
+
+function renderRankings(cat) {
+  const list = document.getElementById('rankList');
+  const board = generateBoard(cat);
+  const catInfo = CATEGORIES[cat];
+
+  document.getElementById('catLabel').textContent = catInfo.name;
+  document.getElementById('catLabel').style.color = catInfo.color;
+
+  list.innerHTML = board.map(row => {
+    const tier = getTier(row.score);
+    const rankClass = row.rank <= 3 ? `rank-${row.rank}` : '';
+    const crownEmoji = row.rank === 1 ? '👑 ' : row.rank === 2 ? '🥈 ' : row.rank === 3 ? '🥉 ' : '';
+    return `
+    <div class="rank-row ${rankClass}" onclick="viewBuilder('${row.name}')">
+      <div class="rank-num">${crownEmoji}#${row.rank}</div>
+      <div class="rank-avatar">${catInfo.emoji}</div>
+      <div class="rank-info">
+        <div class="rank-name">${row.name}</div>
+        <div class="rank-detail">${row.build}</div>
+      </div>
+      <div class="rank-tier-badge" style="color:${tier.color};border-color:${tier.badge}">${tier.icon} ${tier.name}</div>
+      <div class="rank-score" style="color:${tier.color}">${formatNum(row.score)}<br><span style="color:#555;font-size:7px">XP</span></div>
+    </div>`;
+  }).join('');
+}
+
+function submitScore() {
+  const name = document.getElementById('nameInput').value.trim();
+  const score = parseInt(document.getElementById('scoreInput').value);
+
+  if (!name) { showNotif('⚠ ENTER USERNAME!', '#FF2020'); return; }
+  if (isNaN(score) || score < 0 || score > 999999) { showNotif('⚠ INVALID SCORE!\n(0 - 999,999)', '#FF2020'); return; }
+
+  const tier = getTier(score);
+  const rank = Math.max(1, Math.floor((999999 - score) / 999999 * 1e9));
+
+  document.getElementById('yourRank').textContent = '#' + formatNum(rank);
+  document.getElementById('yourScore').textContent = formatNum(score);
+  document.getElementById('currentTierLabel').textContent = `Current Tier: ${tier.name}`;
+
+  const pct = ((score - tier.min) / (tier.max - tier.min) * 100).toFixed(1);
+  document.getElementById('xpFill').style.width = pct + '%';
+  document.getElementById('xpFill').style.background = `linear-gradient(90deg, ${tier.color}, ${tier.color}88)`;
+  document.getElementById('xpText').textContent = `${formatNum(score)} / ${formatNum(tier.max)} XP`;
+
+  showNotif(`✅ ${name} RANKED!\n${tier.icon} ${tier.name} TIER\n#${formatNum(rank)} GLOBALLY`, tier.color);
+  document.getElementById('nameInput').value = '';
+  document.getElementById('scoreInput').value = '';
+}
+
+function searchPlayer() {
+  const name = document.getElementById('nameInput').value.trim();
+  if (!name) { showNotif('⚠ ENTER USERNAME!','#FF2020'); return; }
+  const fakeScore = Math.floor(Math.random()*999999);
+  const tier = getTier(fakeScore);
+  const rank = Math.max(1, Math.floor((999999 - fakeScore) / 999999 * 1e9));
+  showNotif(`🔍 ${name}\n${tier.icon} ${tier.name}\n#${formatNum(rank)} — ${formatNum(fakeScore)} XP`, tier.color);
+}
+
+function viewBuilder(name) {
+  showNotif(`👤 ${name}\nCLICK PROFILE\nTO VIEW BUILDS`, 'var(--diamond)');
+}
+
+function showTierInfo(tierName) {
+  const t = TIERS.find(x=>x.name===tierName);
+  showNotif(`${t.icon} ${t.name} TIER\n${formatNum(t.min)} – ${formatNum(t.max)} XP\n${t.users} PLAYERS`, t.color);
+}
+
+function showNotif(msg, color='var(--gold)') {
+  const n = document.getElementById('notif');
+  n.style.borderColor = color;
+  n.style.color = color;
+  n.innerHTML = msg.replace(/\n/g,'<br>');
+  n.classList.add('show');
+  clearTimeout(n._t);
+  n._t = setTimeout(()=>n.classList.remove('show'), 3000);
+}
+
+// Stars
+for (let i=0;i<30;i++){
+  const s = document.createElement('div');
+  s.className='star';
+  s.style.cssText=`left:${Math.random()*100}vw;top:${Math.random()*100}vh;animation-delay:${Math.random()*3}s`;
+  document.body.appendChild(s);
+}
+
+// Category buttons
+document.querySelectorAll('.cat-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentCat = btn.dataset.cat;
+    renderRankings(currentCat);
+  });
+});
+
+// Enter key submit
+document.getElementById('scoreInput').addEventListener('keydown', e => {
+  if (e.key==='Enter') submitScore();
+});
+
+renderTiers();
+renderRankings('house');
+</script>
+</body>
+</html>
